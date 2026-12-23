@@ -1,0 +1,13 @@
+tiers:
+  L1: { total: 3, quorum: 2, pass: 2, override: 2 }
+  L2: { total: 5, quorum: 3, pass: 3, override: 4 }
+  L3: { total: 7, quorum: 4, pass: 4, override: 5 }
+allowL1Override: true
+blocking: [BLOCK, HOLD]
+maxBlackboxRounds: 1
+maxSecondInquiryRounds: 1
+maxResearchSupplements: 1
+maxVetoRemands: 1
+budgetPolicy: soft_warn
+tokenBudgetByTier: { L1: 120000, L2: 300000, L3: 600000 }
+wallTimeBudgetSecByTier: { L1: 300, L2: 600, L3: 900 }

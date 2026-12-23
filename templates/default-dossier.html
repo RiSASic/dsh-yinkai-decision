@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>{{number}} {{title}}</title><style>
+@page{size:A4;margin:22mm 22mm 23mm;@bottom-center{content:counter(page);font:10pt serif}}
+*{box-sizing:border-box}body{margin:0;background:#e9eef2;color:#1e2932;font:12pt/1.85 "Noto Serif CJK SC","Songti SC",SimSun,serif;overflow-wrap:anywhere}
+main{max-width:210mm;margin:24px auto;padding:20mm;background:white;box-shadow:0 4px 32px #22334418}
+h1{text-align:center;color:#192f46;font-size:23pt;letter-spacing:.06em;margin:0 0 18pt}
+header{text-align:center;font:10pt/2 sans-serif;border-bottom:4px double #223e56;padding-bottom:12pt}
+strong{display:inline-block;border:2px solid #983b32;color:#983b32;padding:1px 10px;border-radius:3px;letter-spacing:.1em;margin-left:8px}
+h2,h3{break-after:avoid;color:#1e3850}h2{text-align:center;margin:25pt 0 16pt;font-size:17pt}
+h3{font-size:13pt;margin:16pt 0 4pt}p{margin:3pt 0;text-indent:2em;orphans:2;widows:2}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10.5pt}th,td{border:1px solid #9caebf;padding:6pt 10pt;text-align:left;vertical-align:top}th{width:24%;background:#f3f6f9}tr{break-inside:avoid}footer{text-align:right;margin:24pt 0;break-inside:avoid}
+button{display:block;margin:16px auto;padding:10px 24px;border:0;background:#183754;color:white;cursor:pointer;border-radius:6px}
+@media print{button{display:none}main{padding:0;box-shadow:none;margin:0;max-width:none}body{background:white;font-size:11.5pt;line-height:1.65}h2{margin:16pt 0 10pt}h3{margin:11pt 0 3pt}th,td{padding:5pt 9pt}h2.part{break-before:page;margin-top:0}*{print-color-adjust:exact}}
+</style></head><body><main>
+<h1>{{heading}} · 决策文书</h1><header>{{number}}　归档日期 {{date}}　会议级别 {{tier}}　{{mode}} <strong>{{stamp}}</strong></header>
+{{#each blocks}}
+{{#if section}}<h2>{{value}}</h2>{{/if}}
+{{#if part}}<h2 class="part">{{value}}</h2>{{/if}}
+{{#if sub}}<h3>{{value}}</h3>{{/if}}
+{{#if paragraph}}<p>{{value}}</p>{{/if}}
+{{#if table}}<table>{{#each rows}}<tr><th>{{key}}</th><td>{{value}}</td></tr>{{/each}}</table>{{/if}}
+{{#if footer}}<footer>{{value}}</footer>{{/if}}
+{{/each}}
+</main></body></html>

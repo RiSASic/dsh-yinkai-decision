@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>{{title}}</title>
+<style>@page{size:A4;margin:23mm}body{max-width:700px;margin:44px auto;padding:28px;color:#233446;font:16px/1.9 system-ui}header{border-top:5px solid #087d6b;border-bottom:1px solid #aac3ce;padding:16px 0}h2,strong{color:#087d6b}footer{margin-top:36px;text-align:right}p{white-space:pre-wrap}</style></head>
+<body><header>{{heading}}　/　{{number}}　/　{{date}}<h1>{{title}}</h1><strong>{{stamp}} · {{mode}}</strong></header>
+<h2>01　审议要点</h2>{{#each advisors}}<span>{{alias}} · {{name}}　</span>{{/each}}
+{{#each risks}}<p>{{level}}　{{reason}}</p>{{/each}}
+<h2>02　{{group}}决议</h2>{{#if adopted}}<strong>通过事项</strong>{{/if}}{{#if deferred}}<strong>重启条件</strong>{{/if}}<p>{{resolution}}</p>
+<h2>03　{{user}}决定</h2><p>{{decision}}</p><footer>{{signature}}　{{date}}</footer></body></html>

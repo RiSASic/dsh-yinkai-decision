@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "skipLibCheck": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@yinkai/core/*": ["../src/core/*", "../../houduan/dsh-yinkai-decision/src/core/*"]
+    },
+    "types": ["vite/client"]
+  },
+  "include": ["src"]
+}

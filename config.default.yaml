@@ -1,0 +1,20 @@
+dataDir: ~/.dsh/yinkai
+timeoutMs: 45000
+cooldownMs: 15000
+models:
+  fast: { model: deepseek-chat, baseURL: https://api.deepseek.com, keyEnv: DEEPSEEK_API_KEY }
+  alternate: { model: mimo-v2.6-flash, baseURL: https://api.xiaomimimo.com/v1, keyEnv: MIMO_API_KEY }
+  gemini: { model: gemini-2.5-flash, baseURL: https://generativelanguage.googleapis.com/v1beta/openai, keyEnv: GEMINI_API_KEY }
+  openai: { model: gpt-4.1-mini, baseURL: https://api.openai.com/v1, keyEnv: OPENAI_API_KEY }
+  qwen: { model: qwen-plus, baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1, keyEnv: YINKAI_QWEN_API_KEY }
+  glm: { model: glm-4.5-flash, baseURL: https://open.bigmodel.cn/api/paas/v4, keyEnv: GLM_API_KEY }
+chains:
+  moderator: [fast, alternate]
+  researcher: [fast, alternate]
+  reverse: [alternate, fast]
+  dialectical: [fast, alternate]
+  rules_bottomline: [alternate, fast]
+  strategic: [gemini, fast, alternate]
+  systemic: [openai, fast, alternate]
+  historical: [qwen, fast, alternate]
+  innovative: [glm, alternate, fast]

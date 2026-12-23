@@ -1,0 +1,96 @@
+{
+  "name": "dsh-yinkai-decision",
+  "version": "0.1.0",
+  "description": "Yinkai决策：运行在 DeepSeek Harness 里的多顾问议事决策插件，把三栏提呈、匿名群聊、固定分母表决与正式文书写进状态机。",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "decision-making",
+    "multi-agent",
+    "council",
+    "deliberation",
+    "typescript",
+    "yinkai"
+  ],
+  "author": "RiSASic",
+  "license": "MIT",
+  "homepage": "https://risasic.github.io/dsh-yinkai-decision/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RiSASic/dsh-yinkai-decision.git"
+  },
+  "bugs": {
+    "url": "https://github.com/RiSASic/dsh-yinkai-decision/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "public/web",
+    "templates",
+    "charter.default.yaml",
+    "config.default.yaml",
+    "cordis.patch.yml",
+    "docs/TEMPLATE_GUIDE.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-settings-general"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.16",
+    "dsh": ">=0.3.0-rc.2"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "check": "tsc -p tsconfig.check.json",
+    "format": "prettier --write src tests package.json tsconfig*.json",
+    "serve": "npm run build && node dist/serve.js",
+    "sync:web": "node scripts/sync.mjs",
+    "release:local": "npm run sync:web && npm run check && npm run build && npm test && npm pack"
+  },
+  "dependencies": {
+    "yaml": "^2.8.0",
+    "zod": "^4.1.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.2"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-error": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-llm": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-scope": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2",
+    "@types/node": "^22",
+    "prettier": "^3.6.0",
+    "typescript": "~5.9.3",
+    "vitest": "^4.0.0"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./client": "./public/web/client.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  }
+}
