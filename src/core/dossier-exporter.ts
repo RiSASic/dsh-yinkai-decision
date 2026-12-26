@@ -61,13 +61,10 @@ export function dossier(db: SQLiteStore, id: string, rules: Charter, prefs: Pref
     const alias = aliases[k],
       model = log.findLast((x) => x.alias === alias && x.kind === 'BALLOT')?.model
     const voteAbsent = log.some(
-      (x) => x.alias === alias && x.kind === 'ABSENT' && (x.payload as { task?: string })?.task === 'vote',
+      (x) =>
+        x.alias === alias && x.kind === 'ABSENT' && (x.payload as { task?: string })?.task === 'vote',
     )
-    const statusText = s.ballots[k]
-      ? model || '已投票'
-      : voteAbsent
-        ? '表决缺席'
-        : '未进入表决'
+    const statusText = s.ballots[k] ? model || '已投票' : voteAbsent ? '表决缺席' : '未进入表决'
     return alias + ' ' + name(k) + '（' + statusText + '）'
   })
   const moderator = log.find((x) => x.kind === 'CONFIRM_GATE' && x.model)?.model
@@ -145,6 +142,11 @@ export function dossier(db: SQLiteStore, id: string, rules: Charter, prefs: Pref
     h('专项裁断参考')
     for (const m of s.magi) {
       p('[' + m.id + '] ' + m.question + '　' + m.verdict)
+      if (m.key) p('MAGI · ' + m.key + ' · ' + (m.status ?? '') + ' · ' + (m.confidence ?? ''))
+      for (const point of m.blindSpots ?? []) p('待补充信息 · ' + point)
+      if (m.parentSessionId) p('父会话 · ' + m.parentSessionId)
+      for (const [phase, ids] of Object.entries(m.childSessionIds ?? {}))
+        for (const [unit, id] of Object.entries(ids)) p(phase + ' · ' + unit + ' · ' + id)
       for (const o of m.opinions) p(o.unit + ' · ' + o.stance + '　' + o.reason)
     }
   }
@@ -217,7 +219,8 @@ export function dossier(db: SQLiteStore, id: string, rules: Charter, prefs: Pref
     )
     h('第二条　实施方案与核心改进')
     if (d.headline) p('核心结论：' + d.headline)
-    if (d.actionSteps?.length) p('执行步骤：\n' + d.actionSteps.map((x, idx) => `${idx + 1}. ${x}`).join('\n'))
+    if (d.actionSteps?.length)
+      p('执行步骤：\n' + d.actionSteps.map((x, idx) => `${idx + 1}. ${x}`).join('\n'))
     else p(d.body)
     if (d.rationale) p('选择理由：' + d.rationale)
     for (const x of d.diff) if (!d.body.includes(x.change)) p(x.change)

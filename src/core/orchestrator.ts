@@ -205,7 +205,27 @@ export class Orchestrator extends EventEmitter {
     }
     if (s.status === 'CLARIFYING') return { id, status: s.status, stage: s.stage, clarify: s.clarify }
     if (s.status === 'AWAITING_CONFIRM') return { id, status: s.status, stage: s.stage, gate: s.gate }
-    if (s.status === 'FINAL' || s.status === 'ACTION') return this.inspect(id, 'god', false)
+    if (s.status === 'FINAL' || s.status === 'ACTION') {
+      if (!s.magi?.length) return this.inspect(id, 'god', false)
+      // Explicit inspect_session still exposes the audit trail on demand.
+      return {
+        id,
+        status: s.status,
+        stage: s.stage,
+        committeeResolution: s.committeeResolution,
+        magi: s.magi.map(
+          ({ key, verdict, confidence, consensus, disagreements, blindSpots, childSessionIds }) => ({
+            key,
+            verdict,
+            confidence,
+            consensus,
+            disagreements,
+            blindSpots,
+            childSessionIds,
+          }),
+        ),
+      }
+    }
     return {
       id,
       status: s.status,
@@ -763,7 +783,16 @@ export class Orchestrator extends EventEmitter {
     s.magiAttempts = (s.magiAttempts ?? 0) + 1
     const seq = 'MAGI-' + String(s.magiAttempts).padStart(2, '0')
     try {
-      const result = await this.advisory!.vote(question, s.id, w.signal)
+      const proposal = s.proposal
+      // Allowlist the public decision frame. No transcript, attachments or private seal.
+      const frame = proposal
+        ? {
+            goal: proposal.goal.slice(0, 300),
+            constraints: [proposal.constraints.slice(0, 300)],
+            options: proposal.candidates.slice(0, 4).map((x) => x.slice(0, 160)),
+          }
+        : undefined
+      const result = await this.advisory!.vote(question, s.id, w.signal, frame, s.useMock)
       w.signal.throwIfAborted()
       if (!result) throw Error()
       const item = { ...result, id: seq }
@@ -771,9 +800,19 @@ export class Orchestrator extends EventEmitter {
       s.evidence.push({
         evidence_id: seq,
         source: 'MAGI 三贤人专项裁断',
-        originalExcerpt: JSON.stringify(result),
+        originalExcerpt: JSON.stringify({
+          question,
+          verdict: result.verdict,
+          confidence: result.confidence,
+          consensus: result.consensus?.slice(0, 3).map((x) => x.slice(0, 180)),
+        }),
         limitations: '仅作二元前提参考，不替代集体表决或解除红旗。',
       })
+      for (const reason of result.disagreements ?? []) {
+        if (!s.flags.some((f) => f.reason === reason))
+          s.flags.push({ level: 'WARN', reason, source: 'MAGI' })
+      }
+      s.questions = [...new Set([...s.questions, ...(result.blindSpots ?? [])])]
       w.art.push({ kind: 'MAGI', payload: item })
       if (result.tokens)
         w.charges.push({ model: 'MAGI', tokens: result.tokens, cost: 0, task: 'MAGI', code: 'OK' })
@@ -807,7 +846,11 @@ export class Orchestrator extends EventEmitter {
         return
       }
     }
-    const tasks = extra ? s.questions : s.proposal!.research.length ? s.proposal!.research : [s.proposal!.goal]
+    const tasks = extra
+      ? s.questions
+      : s.proposal!.research.length
+        ? s.proposal!.research
+        : [s.proposal!.goal]
     const query = tasks.join(' ').slice(0, 500)
     const base: Source[] = [
       { source: '公开提呈', originalExcerpt: s.facts },
@@ -974,11 +1017,7 @@ export class Orchestrator extends EventEmitter {
         if ((s.clarifyRound ?? 0) > 0) markCompleted(s, 'CLARIFY_LOOP')
         else markSkipped(s, 'CLARIFY_LOOP')
         s.stage = 'INTAKE_STANDARDIZE'
-        return this.gate(
-          w,
-          'PROPOSAL',
-          '【背景与事实】\n' + s.facts + '\n\n【目标与限制】\n' + s.values,
-        )
+        return this.gate(w, 'PROPOSAL', '【背景与事实】\n' + s.facts + '\n\n【目标与限制】\n' + s.values)
       }
       s.clarify = {
         round: (s.clarifyRound ?? 0) + 1,
@@ -990,11 +1029,7 @@ export class Orchestrator extends EventEmitter {
       return
     }
     if (s.stage === 'INTAKE_STANDARDIZE')
-      return this.gate(
-        w,
-        'PROPOSAL',
-        '【背景与事实】\n' + s.facts + '\n\n【目标与限制】\n' + s.values,
-      )
+      return this.gate(w, 'PROPOSAL', '【背景与事实】\n' + s.facts + '\n\n【目标与限制】\n' + s.values)
     if (s.stage === 'RESEARCH_EVIDENCE') return this.research(w, false)
     if (s.stage === 'BLIND_ANCHOR') {
       this.ensureBaseEvidence(s)
@@ -1047,7 +1082,7 @@ export class Orchestrator extends EventEmitter {
         ),
       )
       if (!s.inquiry) s.rounds++
-      s.questions = []
+      s.questions = [...new Set((s.magi ?? []).flatMap((m) => m.blindSpots ?? []))]
       const msgs: S['messages'][number] = {}
       for (const [k, v] of rs) {
         msgs[map[k]] = t.speech.parse(v)
@@ -1056,11 +1091,7 @@ export class Orchestrator extends EventEmitter {
       s.messages.push(msgs)
       if (escalate(rs)) return
       markCompleted(s, 'BLACKBOX_DISCUSS')
-      if (
-        s.questions.length &&
-        s.supplements < c.maxResearchSupplements &&
-        s.researchMode !== 'off'
-      ) {
+      if (s.questions.length && s.supplements < c.maxResearchSupplements && s.researchMode !== 'off') {
         s.step = 'supplement'
       } else {
         s.stage = 'PROPOSE_AND_SYNTHESIZE'
@@ -1130,7 +1161,8 @@ export class Orchestrator extends EventEmitter {
     if (s.step === 'review') {
       const rs = await members(
         'review',
-        () => z.object({ flags: z.array(t.flag).min(s.flags.length) }),
+        () =>
+          z.object({ flags: z.array(t.flag).min(s.flags.filter((f) => f.source !== 'MAGI').length) }),
         reviewers(s),
       )
       if (rs.length !== reviewers(s).length) {
@@ -1139,6 +1171,10 @@ export class Orchestrator extends EventEmitter {
         return
       }
       s.flags = [...new Map(rs.flatMap(([, v]) => v.flags).map((f) => [JSON.stringify(f), f])).values()]
+      for (const reason of (s.magi ?? []).flatMap((m) => m.disagreements ?? [])) {
+        if (!s.flags.some((f) => f.reason === reason))
+          s.flags.push({ level: 'WARN', reason, source: 'MAGI' })
+      }
       const d = s.draft!
       const risks = s.flags.filter((f) => f.level === 'HOLD' || f.level === 'BLOCK')
       const opt = this.prefs?.magiIntegration
@@ -1147,7 +1183,7 @@ export class Orchestrator extends EventEmitter {
         opt?.risk && risks.length
           ? '下列风险是否足以阻止本次方案实施？' + risks[0].reason
           : opt?.binary
-            ? binary
+            ? (binary ?? '是否建议按当前方案执行？' + (d.headline ?? d.body).slice(0, 440))
             : undefined
       if (!s.autoMagi && opt?.autoTriggerOnBinaryDispute && question && this.canConsult(s)) {
         s.autoMagi = true
@@ -1157,7 +1193,12 @@ export class Orchestrator extends EventEmitter {
       if (d.type === 'MUTUALLY_EXCLUSIVE' && !d.conflicts.length && !(s.tier === 'L1' && s.fastTrack))
         d.conflicts = ['比较互斥路线的机会成本与风险']
       const skipSecondInquiry = s.tier === 'L1' && s.fastTrack && !risks.length
-      if (!s.remand && !skipSecondInquiry && d.conflicts.length && s.inquiry < c.maxSecondInquiryRounds) {
+      if (
+        !s.remand &&
+        !skipSecondInquiry &&
+        d.conflicts.length &&
+        s.inquiry < c.maxSecondInquiryRounds
+      ) {
         s.inquiry++
         entry()
         return

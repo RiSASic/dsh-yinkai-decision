@@ -13,7 +13,7 @@ async function call(path, data, code = 200) {
   if (data?.action !== 'UNSEAL' || code !== 200) assert(!text.includes(seal))
   return JSON.parse(text)
 }
-assert.equal((await call('health')).version, '0.1.0')
+assert.equal((await call('health')).version, '0.2.0')
 const html = await fetch(url)
 assert.equal(html.status, 200)
 const assets = [...(await html.text()).matchAll(/(?:src|href)="(\/[^"]+)"/g)]

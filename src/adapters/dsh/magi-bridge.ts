@@ -1,88 +1,118 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { z } from 'zod'
-import type { Advisory, Preferences } from '../../core/preferences.js'
+import type { Advisory, Preferences, DecisionContext } from '../../core/preferences.js'
 import { interruptible } from '../../core/router.js'
 import { service } from './llm-bridge.js'
 
-interface Core {
+// An Agent belongs to the active tool call, never to persisted council state.
+export const currentAgent = new AsyncLocalStorage<object | undefined>()
+interface Magi {
+  apiVersion: 1
   version: string
-  apiVersion: number
-  runVote(
-    req: { question: string; protocol: string; criticality: string },
-    opts: { sessionId: string; signal: AbortSignal },
+  stub: boolean
+  decide(
+    input: {
+      question: string
+      reference: string
+      context?: DecisionContext
+      criticality: 'normal' | 'critical'
+    },
+    options: { signal: AbortSignal; parent?: object },
   ): Promise<unknown>
-  bridgeEnvironment?(): { store?: { config(): { llmMode?: string } } }
 }
-const result = z.object({
-  key: z.string().optional(),
-  verdict: z.string(),
-  opinions: z
-    .array(
-      z.object({
-        unit: z.string(),
-        stance: z.string().optional(),
-        reason: z.string().optional(),
-        error: z.unknown().optional(),
-        tokens: z.unknown().optional(),
-      }),
+const unit = z.enum(['MELCHIOR-1', 'BALTHASAR-2', 'CASPER-3'])
+const id = z.string().trim().min(1).max(160)
+const score = z.number().min(0).max(1)
+const brief = z.string().trim().min(1).max(1000)
+const points = z.array(brief).max(16)
+const ids = z.partialRecord(unit, id)
+const card = z
+  .object({
+    schemaVersion: z.literal('1.0'),
+    decisionId: id,
+    reference: id.optional(),
+    verdict: z.enum(['APPROVE', 'REJECT', 'VETO', 'INCOMPLETE']),
+    status: z.enum(['completed', 'partial', 'degraded']),
+    mode: z.enum(['fast', 'peer-review']),
+    confidence: score,
+    consensus: points,
+    disagreements: points,
+    blindSpots: points,
+    votes: z
+      .array(
+        z.object({
+          unit,
+          stance: z.enum(['approve', 'reject', 'unavailable']),
+          reason: brief,
+          confidence: score,
+        }),
+      )
+      .length(3),
+    rankings: z
+      .array(z.object({ unit, score, rank: z.number().int().min(1).max(3), critiques: points }))
+      .max(3),
+    childSessionIds: z.object({ independent: ids, peerReview: ids }),
+    parentSessionId: id.optional(),
+    tokens: z.number().int().nonnegative().optional(),
+  })
+  .refine((v) => {
+    const children = Object.values(v.childSessionIds).flatMap((m) => Object.values(m))
+    return (
+      new Set(children).size === children.length &&
+      new Set(v.votes.map((x) => x.unit)).size === 3 &&
+      (v.rankings.length === 0 ||
+        (v.mode === 'peer-review' &&
+          new Set(v.rankings.map((x) => x.unit)).size === 3 &&
+          v.rankings.every((x, i) => x.rank === i + 1))) &&
+      (v.status !== 'completed' ||
+        (children.length === (v.mode === 'fast' ? 3 : 6) &&
+          v.rankings.length === (v.mode === 'fast' ? 0 : 3)))
     )
-    .length(3),
-})
+  })
 export function magiBridge(ctx: unknown, policy: () => Preferences['magiIntegration']): Advisory {
   function find() {
-    const core = service<Core>(ctx, 'magiCore')
-    return core?.apiVersion === 1 && typeof core.runVote === 'function' ? core : undefined
+    const api = service<Magi>(ctx, 'magi')
+    return api?.apiVersion === 1 && typeof api.decide === 'function' ? api : undefined
   }
   return {
     detect() {
       try {
-        const core = find()
-        if (!core) return { available: false }
-        let stub = false
-        try {
-          stub = core.bridgeEnvironment?.().store?.config().llmMode === 'stub'
-        } catch {}
-        return { available: true, version: core.version, stub }
+        const api = find()
+        return api ? { available: true, version: api.version, stub: api.stub } : { available: false }
       } catch {
         return { available: false }
       }
     },
-    async vote(question, sessionId, signal) {
+    async vote(question, reference, signal, context, mock = false) {
       if (!policy().enabled) return
-      const core = find()
-      if (!core) return
-      const timed = AbortSignal.any([signal, AbortSignal.timeout(90000)])
-      const raw = await interruptible(
-        core.runVote(
-          {
-            question,
-            protocol: 'independent',
-            criticality: /资金|隐私|安全|删除|不可逆|支付/.test(question) ? 'critical' : 'normal',
-          },
-          { sessionId, signal: timed },
+      const api = find()
+      if (!api || (mock && !api.stub)) return
+      const timed = AbortSignal.any([signal, AbortSignal.timeout(210000)])
+      timed.throwIfAborted()
+      const result = card.parse(
+        await interruptible(
+          api.decide(
+            {
+              question,
+              reference,
+              context,
+              criticality: /资金|隐私|安全|删除|不可逆|支付/.test(question) ? 'critical' : 'normal',
+            },
+            { signal: timed, parent: currentAgent.getStore() },
+          ),
+          timed,
         ),
-        timed,
       )
-      const value = result.parse(raw)
-      const opinions = value.opinions.map((o) => ({
-        unit: o.unit,
-        stance: o.stance ?? '未完成',
-        reason: o.reason ?? '单元未返回有效意见',
-      }))
+      timed.throwIfAborted()
       if (
-        !['MELCHIOR', 'BALTHASAR', 'CASPER'].every((name) =>
-          opinions.some((o) => o.unit.startsWith(name)),
-        )
+        result.reference !== reference ||
+        result.status === 'partial' ||
+        result.verdict === 'INCOMPLETE' ||
+        result.votes.some((v) => v.stance === 'unavailable')
       )
-        throw Error('缺少裁断单元')
-      const tokens = value.opinions.reduce(
-        (sum, o) =>
-          sum +
-          (typeof o.tokens === 'number'
-            ? o.tokens
-            : Number((o.tokens as { totalTokens?: number })?.totalTokens) || 0),
-        0,
-      )
-      return { question, verdict: value.verdict, opinions, key: value.key, tokens }
+        return
+      const { votes, decisionId, ...rest } = result
+      return { ...rest, question, opinions: votes, key: decisionId }
     },
   }
 }

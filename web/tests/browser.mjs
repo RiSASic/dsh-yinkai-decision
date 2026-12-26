@@ -186,7 +186,7 @@ try {
 
   // 1. Settings panel verification
   await p.evaluate(() => mount('settings.section'))
-  await p.getByText(/组件状态 · v2\.2\.0/).waitFor()
+  await p.getByText('组件状态 · v'+JSON.parse(readFileSync('package.json','utf8')).version).waitFor()
   await click('董事会风格')
   await p.getByText('已保存', { exact: true }).waitFor()
   await click('现代智囊')
@@ -362,7 +362,7 @@ try {
       printBackground: true,
     })
   }
-  console.log('v0.1.0 native client, L1 meal clarify->conclusion E2E, 1280/1440/1600 layout & zero-leak passed')
+  console.log('Yinkai native client, L1 meal clarify->conclusion E2E, 1280/1440/1600 layout & zero-leak passed')
 } finally {
   await browser.close()
   await app.close()

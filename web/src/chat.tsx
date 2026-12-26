@@ -53,7 +53,10 @@ function Inline({ value }: { value: string }) {
               const node =
                 nodes.findLast((n) => !!(n.compareDocumentPosition(event.currentTarget) & 4)) ?? nodes[0]
               node?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-              node?.animate([{ background: 'rgba(37, 99, 235, 0.14)' }, { background: 'transparent' }], 1400)
+              node?.animate(
+                [{ background: 'rgba(37, 99, 235, 0.14)' }, { background: 'transparent' }],
+                1400,
+              )
             }}
           >
             {k}
@@ -89,7 +92,7 @@ function ClarifyCard({ s }: { s: Snap }) {
   }, [clarify.round, s.id])
 
   const answeredCount = clarify.questions.filter(
-    (q) => (customText[q.id]?.trim() || selected[q.id]?.trim()),
+    (q) => customText[q.id]?.trim() || selected[q.id]?.trim(),
   ).length
 
   async function submitAnswers() {
@@ -137,9 +140,7 @@ function ClarifyCard({ s }: { s: Snap }) {
                       type="button"
                       key={opt}
                       className={'pill-chip ' + (active ? 'active' : '')}
-                      onClick={() =>
-                        setSelected((prev) => ({ ...prev, [q.id]: active ? '' : opt }))
-                      }
+                      onClick={() => setSelected((prev) => ({ ...prev, [q.id]: active ? '' : opt }))}
                     >
                       {active && <Check />}
                       <span>{sanitizeText(opt)}</span>
@@ -152,9 +153,7 @@ function ClarifyCard({ s }: { s: Snap }) {
                   className="clarify-input"
                   placeholder="也可以直接补充你自己的实际情况（选填）…"
                   value={customText[q.id] ?? ''}
-                  onChange={(e) =>
-                    setCustomText((prev) => ({ ...prev, [q.id]: e.target.value }))
-                  }
+                  onChange={(e) => setCustomText((prev) => ({ ...prev, [q.id]: e.target.value }))}
                 />
               )}
             </div>
@@ -292,7 +291,9 @@ function DecisionSummaryCard({ s }: { s: Snap }) {
             <div className="decision-section fallback-box">
               <h4>需要注意的底线与备选退路</h4>
               {fallback && <p>{fallback}</p>}
-              {d?.prerequisites && <p className="muted-line">实施前提：{sanitizeText(d.prerequisites)}</p>}
+              {d?.prerequisites && (
+                <p className="muted-line">实施前提：{sanitizeText(d.prerequisites)}</p>
+              )}
               <Flags flags={s.flags} />
             </div>
           )}
@@ -335,18 +336,12 @@ function DecisionSummaryCard({ s }: { s: Snap }) {
               type="button"
               className="primary"
               disabled={!!busy || (multi && !pickedIds.length)}
-              onClick={() =>
-                act('decide', { action: 'APPROVE', ids: multi ? pickedIds : undefined })
-              }
+              onClick={() => act('decide', { action: 'APPROVE', ids: multi ? pickedIds : undefined })}
             >
               <Check />
               采纳该方案
             </button>
-            <button
-              type="button"
-              disabled={!!busy}
-              onClick={() => setShowVeto((v) => !v)}
-            >
+            <button type="button" disabled={!!busy} onClick={() => setShowVeto((v) => !v)}>
               让我调整或否决
             </button>
             <button
@@ -383,7 +378,9 @@ function DecisionSummaryCard({ s }: { s: Snap }) {
                   </button>
                 </>
               ) : (
-                <span className="muted-line">本次会话已使用过重议机会，可直接采纳、暂缓或打开终审详情。</span>
+                <span className="muted-line">
+                  本次会话已使用过重议机会，可直接采纳、暂缓或打开终审详情。
+                </span>
               )}
             </div>
           )}
@@ -430,7 +427,9 @@ function DecisionSummaryCard({ s }: { s: Snap }) {
           <span className="closed-status">
             <CheckCircle2 />
             已归档 · {actions[s.chairpersonFinalAction.choice] ?? s.chairpersonFinalAction.choice}
-            {s.chairpersonFinalAction.details ? '（' + sanitizeText(s.chairpersonFinalAction.details) + '）' : ''}
+            {s.chairpersonFinalAction.details
+              ? '（' + sanitizeText(s.chairpersonFinalAction.details) + '）'
+              : ''}
           </span>
           <div className="row">
             <button type="button" onClick={() => change({ tab: 'final' })}>
@@ -577,6 +576,42 @@ function Message({ m, s }: { m: Chat; s: Snap }) {
         <b>
           {sanitizeText(v.question)} · {sanitizeText(v.verdict)}
         </b>
+        {v.confidence != null && (
+          <p>
+            置信度 {Math.round(v.confidence * 100)}% · {v.status === 'completed' ? '已完成' : '降级结果'}
+          </p>
+        )}
+        {v.consensus?.map((x) => (
+          <p key={'c' + x}>共识 · {sanitizeText(x)}</p>
+        ))}
+        {v.disagreements?.map((x) => (
+          <p key={'r' + x}>风险 · {sanitizeText(x)}</p>
+        ))}
+        {v.blindSpots?.map((x) => (
+          <p key={'b' + x}>待补充 · {sanitizeText(x)}</p>
+        ))}
+        {v.childSessionIds && (
+          <details style={{ overflowWrap: 'anywhere' }}>
+            <summary>排名与会话溯源</summary>
+            <p>
+              {v.key} · {v.parentSessionId}
+            </p>
+            {v.rankings?.map((r) => (
+              <p key={r.unit}>
+                #{r.rank} {r.unit} · {r.score.toFixed(2)}
+              </p>
+            ))}
+            {Object.entries(v.childSessionIds).map(([phase, ids]) => (
+              <div key={phase}>
+                {Object.entries(ids).map(([name, id]) => (
+                  <p key={name}>
+                    {phase === 'independent' ? '独立表决' : '匿名互评'} · {name} · {id}
+                  </p>
+                ))}
+              </div>
+            ))}
+          </details>
+        )}
         {v.opinions.map((o) => (
           <p key={o.unit}>
             {o.unit} · {o.stance}　{sanitizeText(o.reason)}
@@ -711,7 +746,11 @@ function Message({ m, s }: { m: Chat; s: Snap }) {
             </div>
           ) : (
             <div className="structured-msg">
-              {v.headline && <div className="msg-lead"><strong>{sanitizeText(v.headline)}</strong></div>}
+              {v.headline && (
+                <div className="msg-lead">
+                  <strong>{sanitizeText(v.headline)}</strong>
+                </div>
+              )}
               <Inline value={v.body} />
               <div className="mt-3">
                 <button type="button" onClick={() => change({ tab: 'diff' })}>
@@ -743,8 +782,7 @@ export function CouncilFloorView({ s, interrupt }: { s: Snap; interrupt: () => v
   const clarifying = s.status === 'CLARIFYING' && !!s.clarify
   const waiting = s.participants.filter((p) => !done[p.alias]).map((p) => p.seat || p.alias)
   const showConclusion =
-    !!s.committeeResolution ||
-    (!!s.draft && ['FINAL', 'ACTION', 'CLOSED'].includes(s.status))
+    !!s.committeeResolution || (!!s.draft && ['FINAL', 'ACTION', 'CLOSED'].includes(s.status))
 
   return (
     <div className="hall">
@@ -790,7 +828,8 @@ export function CouncilFloorView({ s, interrupt }: { s: Snap; interrupt: () => v
             <div>
               <strong>已达到 Token 提醒阈值</strong>
               <p>
-                本次会话已用 {s.tokens.toLocaleString()} Token（提醒线 {s.limits.tokens.toLocaleString()}）。点击继续即可完成剩余步骤并输出最终决策建议。
+                本次会话已用 {s.tokens.toLocaleString()} Token（提醒线 {s.limits.tokens.toLocaleString()}
+                ）。点击继续即可完成剩余步骤并输出最终决策建议。
               </p>
             </div>
             <button

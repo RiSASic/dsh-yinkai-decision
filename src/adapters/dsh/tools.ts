@@ -1,3 +1,4 @@
+import { currentAgent } from './magi-bridge.js'
 import { personalize } from '../../core/methodology.js'
 import type { ParameterSchemaSpec } from '@deepseek-ai/dsh-tools'
 import { createRequire } from 'node:module'
@@ -46,7 +47,8 @@ export function tools(e: Orchestrator, info?: () => Promise<unknown>) {
         }
         exec.signal?.addEventListener('abort', stop, { once: true })
         try {
-          return JSON.stringify(await call(a))
+          const result = await currentAgent.run((exec as { agent?: object }).agent, () => call(a))
+          return JSON.stringify(result)
         } finally {
           exec.signal?.removeEventListener('abort', stop)
         }

@@ -121,8 +121,8 @@ export function defaults(r: Charter): Preferences {
       ]),
     ),
     magiIntegration: {
-      enabled: false,
-      autoTriggerOnBinaryDispute: false,
+      enabled: true,
+      autoTriggerOnBinaryDispute: true,
       risk: true,
       binary: true,
       limit: 2,
@@ -134,7 +134,17 @@ export function defaults(r: Charter): Preferences {
     prefix: 'YKJC',
   })
 }
+export type DecisionContext = { goal?: string; constraints?: string[]; options?: string[] }
 export type Advice = {
+  confidence?: number
+  mode?: 'fast' | 'peer-review'
+  status?: string
+  consensus?: string[]
+  disagreements?: string[]
+  blindSpots?: string[]
+  rankings?: { unit: string; score: number; rank: number; critiques: string[] }[]
+  childSessionIds?: { independent: Record<string, string>; peerReview: Record<string, string> }
+  parentSessionId?: string
   question: string
   verdict: string
   opinions: { unit: string; stance: string; reason: string }[]
@@ -143,5 +153,11 @@ export type Advice = {
 }
 export interface Advisory {
   detect(): { available: boolean; version?: string; stub?: boolean }
-  vote(question: string, sessionId: string, signal: AbortSignal): Promise<Advice | undefined>
+  vote(
+    question: string,
+    reference: string,
+    signal: AbortSignal,
+    context?: DecisionContext,
+    mock?: boolean,
+  ): Promise<Advice | undefined>
 }

@@ -137,7 +137,7 @@ export function Settings() {
       {tab === 0 && (
         <>
           <section>
-            <h3>组件状态 · v0.1.0</h3>
+            <h3>组件状态 · v0.2.0</h3>
             <p>
               {data.host ? 'DSH 宿主通道' : '独立调试'} · {data.active} 场运行中 ·{' '}
               {catalog.providers.length} 个提供商 · {list.length} 个模型
@@ -385,7 +385,7 @@ export function Settings() {
                   (magi.stub ? ' · 模拟通道' : ' · 可联动')
                 : '未检测到 MAGI 插件，联动不可用'}
             </h3>
-            <p>仅发送二元问题。裁断作为专项证据，不增加表决票。Mock 会话仅允许模拟裁断。</p>
+            <p>发送问题、精简目标、约束与候选方案。裁断作为专项证据，不增加表决票。Mock 会话仅允许模拟裁断。</p>
           </section>
           <Identity p={p} patch={patch} defaults={defaults} />
           <Toggle label="启用 MAGI 三贤人联动" value={m.enabled} set={(enabled) => link({ enabled })} />
@@ -395,7 +395,7 @@ export function Settings() {
             set={(autoTriggerOnBinaryDispute) => link({ autoTriggerOnBinaryDispute })}
           />
           <Toggle label="未解除的高危红线或待核查项" value={m.risk} set={(risk) => link({ risk })} />
-          <Toggle label="二元前提分歧" value={m.binary} set={(binary) => link({ binary })} />
+          <Toggle label="二元前提或当前方案可行性" value={m.binary} set={(binary) => link({ binary })} />
           <label className="setting">
             单次会议调用上限
             <input

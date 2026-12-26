@@ -12,12 +12,7 @@ import type {
   BudgetPolicy,
   Stage,
 } from '@yinkai/core/types'
-import {
-  FLOW_STAGES,
-  STATUS_LABELS,
-  ACTION_LABELS,
-  PROPOSAL_TYPE_LABELS,
-} from './displayLabels'
+import { FLOW_STAGES, STATUS_LABELS, ACTION_LABELS, PROPOSAL_TYPE_LABELS } from './displayLabels'
 
 export type { Draft, Standard, Resolution, ClarifyQuestion, ClarifyAnswer, BudgetPolicy, Stage }
 
@@ -94,6 +89,15 @@ type ChatPayload = {
   rationale?: string
   fallbackPlan?: string
   question: string
+  confidence?: number
+  key?: string
+  status?: string
+  blindSpots?: string[]
+  disagreements?: string[]
+  consensus?: string[]
+  childSessionIds?: Record<string, Record<string, string>>
+  parentSessionId?: string
+  rankings?: { unit: string; score: number; rank: number }[]
   opinions: NonNullable<Session['magi']>[number]['opinions']
   verdict: string
   id: string

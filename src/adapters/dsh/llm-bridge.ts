@@ -11,11 +11,7 @@ const response = z.object({
 export function service<T>(ctx: unknown, key: string): T | undefined {
   const c = ctx as { get?: (name: string) => unknown } & Record<string, unknown>
   try {
-    const v = c.get?.(key)
-    if (v != null) return v as T
-  } catch {}
-  try {
-    return c[key] as T
+    return (typeof c.get === 'function' ? c.get(key) : c[key]) as T | undefined
   } catch {
     return undefined
   }

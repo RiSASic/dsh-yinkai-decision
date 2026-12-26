@@ -269,7 +269,7 @@ export type Session = {
   messages: Record<string, z.infer<typeof speech>>[]
   notes: string[]
   plans: Record<string, z.infer<typeof plan>>
-  flags: Flag[]
+  flags: (Flag & { source?: 'MAGI' })[]
   draft?: Draft
   ballots: Partial<Record<Seat, Ballot>>
   chair?: Ballot

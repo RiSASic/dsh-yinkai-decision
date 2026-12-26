@@ -1,6 +1,6 @@
 {
   "name": "dsh-yinkai-decision",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Yinkai决策：运行在 DeepSeek Harness 里的多顾问议事决策插件，把三栏提呈、匿名群聊、固定分母表决与正式文书写进状态机。",
   "keywords": [
     "dsh-plugin",
@@ -53,11 +53,18 @@
         "@deepseek-ai/dsh-client-ui-settings",
         "@deepseek-ai/dsh-client-ui-settings-general"
       ]
+    },
+    "catalog": {
+      "category": "workflow",
+      "summary": {
+        "en": "Structure decisions, compare evidence and review risks with optional MAGI voting.",
+        "zh": "组织议案、比较证据、复盘风险，可选联动 MAGI 三贤人。"
+      }
     }
   },
   "engines": {
     "node": ">=22.16",
-    "dsh": ">=0.3.0-rc.2"
+    "dsh": ">=0.2.0 <0.4.0-0 || >=0.2.1-rc.2 <0.2.1 || >=0.3.0-rc.0 <0.3.0"
   },
   "scripts": {
     "build": "tsc",
@@ -73,8 +80,8 @@
     "zod": "^4.1.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.2"
+    "@deepseek-ai/cordis": ">=4.0.5 <5",
+    "@deepseek-ai/dsh-tools": ">=0.2.0 <0.4.0-0 || >=0.2.1-rc.2 <0.2.1 || >=0.3.0-rc.0 <0.3.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "~4.2.0",
@@ -92,5 +99,9 @@
     "./client": "./public/web/client.js",
     "./package.json": "./package.json",
     "./cordis.patch.yml": "./cordis.patch.yml"
-  }
+  },
+  "bundleDependencies": [
+    "yaml",
+    "zod"
+  ]
 }
