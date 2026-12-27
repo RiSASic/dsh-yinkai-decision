@@ -47,7 +47,7 @@ export function tools(e: Orchestrator, info?: () => Promise<unknown>) {
         }
         exec.signal?.addEventListener('abort', stop, { once: true })
         try {
-          const result = await currentAgent.run((exec as { agent?: object }).agent, () => call(a))
+          const result = await currentAgent.run(exec.agent, () => call(a))
           return JSON.stringify(result)
         } finally {
           exec.signal?.removeEventListener('abort', stop)

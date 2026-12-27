@@ -73,7 +73,7 @@ export function bridge(ctx: Context, env: NodeJS.ProcessEnv = process.env, hostO
             const usd = (part.usage as { costUsd?: number }).costUsd
             if (typeof usd === 'number' && Number.isFinite(usd) && usd >= 0) cost = usd
           }
-          if (part.type === 'finish' && (part.reason as { kind?: string })?.kind === 'error')
+          if (part.type === 'finish' && part.reason.kind === 'error')
             throw Error('宿主模型调用失败')
         }
         return { text, tokens, cost, model: id + '/' + selected.model }

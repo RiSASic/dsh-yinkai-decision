@@ -7,7 +7,6 @@
     "jsx": "react-jsx",
     "skipLibCheck": true,
     "noEmit": true,
-    "baseUrl": ".",
     "paths": {
       "@yinkai/core/*": ["../src/core/*", "../../houduan/dsh-yinkai-decision/src/core/*"]
     },

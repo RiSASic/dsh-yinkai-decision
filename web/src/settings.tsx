@@ -137,7 +137,7 @@ export function Settings() {
       {tab === 0 && (
         <>
           <section>
-            <h3>组件状态 · v0.2.0</h3>
+            <h3>组件状态 · v0.3.0-rc.1</h3>
             <p>
               {data.host ? 'DSH 宿主通道' : '独立调试'} · {data.active} 场运行中 ·{' '}
               {catalog.providers.length} 个提供商 · {list.length} 个模型
