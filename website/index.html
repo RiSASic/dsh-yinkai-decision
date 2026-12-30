@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Yinkai决策 — 给多模型议事装上规则与状态机</title>
-  <meta name="description" content="Yinkai决策 v0.3.0-rc.2：运行在 DeepSeek Harness 桌面端的个人决策议事插件。会前预判封存、黑箱群聊、固定分母表决、MAGI v1 结构化联动与三合一正式文书。" />
+  <meta name="description" content="Yinkai决策 v0.3.0：运行在 DeepSeek Harness 桌面端的个人决策议事插件。会前预判封存、黑箱群聊、固定分母表决、MAGI v1 结构化联动与三合一正式文书。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Cpath d='M16 32l10 10 22-22' fill='none' stroke='%232dd4bf' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
@@ -379,7 +379,7 @@
       <div class="container">
         <div class="version-tag">
           <span class="dot-live"></span>
-          <span>v0.3.0-rc.2 · MIT · DSH 0.4.0-rc.2 插件</span>
+          <span>v0.3.0 · MIT · DSH 0.4.0-rc.2 插件</span>
         </div>
         <h1>Yinkai决策</h1>
         <p class="subtitle">
@@ -388,7 +388,7 @@
         </p>
 
         <div class="install-box">
-          <code id="installCmd">dsh plugin --profile desktop add dsh-yinkai-decision@0.3.0-rc.2</code>
+          <code id="installCmd">dsh plugin --profile desktop add dsh-yinkai-decision@0.3.0</code>
           <button class="copy-btn" type="button" id="copyInstall">复制</button>
         </div>
 
@@ -653,7 +653,7 @@
               <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg>
             </div>
             <h3>可选 MAGI v1 结构化联动</h3>
-            <p>自动发现兼容的 <b>dsh-plugin-magi-suite (v1.2.0-rc.2+)</b> 服务，可在「DSH 设置 → Yinkai → 联动设置」配置自动提请、风险触发与调用上限。分歧映射为风险，盲区映射为待补充问题，保留裁决编号与子会话双向溯源，严守封存预判隐私边界；未安装 MAGI 时独立运行不阻塞。</p>
+            <p>自动发现兼容的 <b>dsh-plugin-magi-suite (v1.2.0+)</b> 服务，可在「DSH 设置 → Yinkai → 联动设置」配置自动提请、风险触发与调用上限。分歧映射为风险，盲区映射为待补充问题，保留裁决编号与子会话双向溯源，严守封存预判隐私边界；未安装 MAGI 时独立运行不阻塞。</p>
           </article>
           <article class="card">
             <div class="card-icon" aria-hidden="true">
@@ -754,7 +754,7 @@
           <div class="install-card">
             <h3>安装与首次体验</h3>
             <ol class="install-steps">
-              <li><span class="n">1</span><span>用桌面端配套 CLI 执行 <code>dsh plugin --profile desktop add dsh-yinkai-decision@0.3.0-rc.2</code>，然后完全退出并重启桌面端。</span></li>
+              <li><span class="n">1</span><span>用桌面端配套 CLI 执行 <code>dsh plugin --profile desktop add dsh-yinkai-decision@0.3.0</code>，然后完全退出并重启桌面端。</span></li>
               <li><span class="n">2</span><span>打开左栏「Yinkai决策」，点「新建议案」→「一键填入示例议案」→ 封存提交。默认就是 Mock，不花钱。</span></li>
               <li><span class="n">3</span><span>经历一次主持人追问、群聊、终审和文书导出后，再到「Yinkai决策设置 → 模型」绑定宿主模型，新会议关闭 Mock。</span></li>
               <li><span class="n">4</span><span>建议先在「顾问设定」里改一遍各席位的提示词，尤其是底线合规顾问的复核清单。</span></li>
@@ -780,8 +780,8 @@
               <a class="doc-link" href="https://github.com/RiSASic/dsh-yinkai-decision/blob/main/templates/example-brief.html" target="_blank" rel="noopener">
                 <b>简化模板示例</b><span>一页 A4 简报排版</span>
               </a>
-              <a class="doc-link" href="https://github.com/RiSASic/dsh-yinkai-decision/releases/tag/v0.3.0-rc.2" target="_blank" rel="noopener">
-                <b>v0.3.0-rc.2 Release</b><span>离线 tgz 与更新说明</span>
+              <a class="doc-link" href="https://github.com/RiSASic/dsh-yinkai-decision/releases/tag/v0.3.0" target="_blank" rel="noopener">
+                <b>v0.3.0 Release</b><span>离线 tgz 与更新说明</span>
               </a>
             </div>
           </div>
@@ -792,7 +792,7 @@
 
   <footer>
     <div class="container footer-inner">
-      <div>Yinkai决策 v0.3.0-rc.2 · MIT License · Made by <a href="https://github.com/RiSASic" target="_blank" rel="noopener">RiSASic</a></div>
+      <div>Yinkai决策 v0.3.0 · MIT License · Made by <a href="https://github.com/RiSASic" target="_blank" rel="noopener">RiSASic</a></div>
       <div class="footer-links">
         <a href="https://github.com/RiSASic/dsh-yinkai-decision" target="_blank" rel="noopener">GitHub</a>
         <a href="https://www.npmjs.com/package/dsh-yinkai-decision" target="_blank" rel="noopener">npm</a>

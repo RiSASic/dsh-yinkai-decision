@@ -1,6 +1,6 @@
 {
   "name": "dsh-yinkai-decision",
-  "version": "0.3.0-rc.2",
+  "version": "0.3.0",
   "description": "Yinkai决策：运行在 DeepSeek Harness 里的多顾问议事决策插件，把三栏提呈、匿名群聊、固定分母表决与正式文书写进状态机。",
   "keywords": [
     "dsh-plugin",
