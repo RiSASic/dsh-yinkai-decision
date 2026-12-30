@@ -228,7 +228,7 @@ export async function serve(
   })
   function info() {
     return {
-      version: '0.3.0-rc.1',
+      version: '0.3.0-rc.2',
       native: !!mount,
       panel: 'Yinkai决策',
       enabled: e.prefs?.enabled ?? true,

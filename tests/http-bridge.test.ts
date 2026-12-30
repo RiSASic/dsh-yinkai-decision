@@ -46,7 +46,7 @@ it('端口顺延、来源、配置和工作台工具', async () => {
   const { app, api, engine } = await open()
   const second = await open(Number(new URL(app.url).port))
   expect(second.app.url).not.toBe(app.url)
-  expect((await api('health')).version).toBe('0.3.0-rc.1')
+  expect((await api('health')).version).toBe('0.3.0-rc.2')
   expect((await api('config/models')).models.fast.ready).toBe(true)
   expect(
     (await fetch(app.url + '/api/health', { headers: { Origin: 'https://invalid.example' } })).status,
